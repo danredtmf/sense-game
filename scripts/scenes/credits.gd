@@ -45,9 +45,4 @@ func _on_timer_delay_timeout():
 		$anim_credits.play("ending")
 	elif state == 2:
 		yield(get_tree().create_timer(1), "timeout")
-		Core.to('main_menu')
-		
-		GlobalSound.stop_all_audio()
-		
-		Data.loading()
-		Data.loading_settings()
+		Core.return_to_menu()

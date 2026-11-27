@@ -76,14 +76,12 @@ func _ready():
 			is_active = false
 		elif is_red_illusion:
 			is_active = true
-	print('is_active: ', is_active)
 
 func _spawn():
 	if is_red_spawn:
 		emit_signal("create_c_red")
 	if is_smile_spawn && !is_smile_active && !Data.is_created_smile:
 		emit_signal("create_c_smile")
-		print('haggy_non_active')
 	elif is_smile_spawn && is_smile_active && !Data.is_created_smile:
 		emit_signal("create_c_smile")
 		Data.is_created_smile = true

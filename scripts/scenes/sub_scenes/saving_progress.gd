@@ -8,8 +8,9 @@ func _ready():
 	connect("showing", self, "_showing")
 	update_ui()
 
-func _process(_delta):
-	update_ui()
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
 
 func update_ui():
 	$text.text = tr('saving') + '...'

@@ -1,13 +1,24 @@
 extends Node
 
-var corridor = preload("res://sources/audio/music/bs_corridor.ogg")
-var silence = preload("res://sources/audio/music/bs_silence.ogg")
-var smile_full = preload("res://sources/audio/music/bs_smile_full.ogg")
-var smile = preload("res://sources/audio/music/bs_smile.ogg")
+const MUTE_VOLUME_DB = -24
 
-var smile_jump = preload("res://sources/audio/sounds/smile_jump.wav")
-var jump_1 = preload("res://sources/audio/sounds/jump_1.wav")
-var jump_2 = preload("res://sources/audio/sounds/jump_2.wav")
+var ambients = {
+	'corridor': preload("res://sources/audio/music/bs_corridor.ogg"),
+	'silence': preload("res://sources/audio/music/bs_silence.ogg"),
+}
+
+var music_tracks = {
+	'smile': preload("res://sources/audio/music/bs_smile.ogg"),
+	'smile_full': preload("res://sources/audio/music/bs_smile_full.ogg"),
+}
+
+var sounds = {
+	'smile_jump': [preload("res://sources/audio/sounds/smile_jump.wav")],
+	'jump': [
+		preload("res://sources/audio/sounds/jump_1.wav"),
+		preload("res://sources/audio/sounds/jump_2.wav"),
+	],
+}
 
 onready var sound = $sound
 onready var sound_extra = $sound_extra
@@ -15,25 +26,14 @@ onready var music = $music
 onready var ambient = $ambient
 
 func _ready():
-	if AudioServer.get_bus_volume_db(Core.music_idx) == -24:
-		AudioServer.set_bus_mute(Core.music_idx, true)
-	else:
-		AudioServer.set_bus_mute(Core.music_idx, false)
-	
-	if AudioServer.get_bus_volume_db(Core.sound_idx) == -24:
-		AudioServer.set_bus_mute(Core.sound_idx, true)
-	else:
-		AudioServer.set_bus_mute(Core.sound_idx, false)
+	AudioServer.set_bus_mute(Core.music_idx, AudioServer.get_bus_volume_db(Core.music_idx) <= MUTE_VOLUME_DB)
+	AudioServer.set_bus_mute(Core.sound_idx, AudioServer.get_bus_volume_db(Core.sound_idx) <= MUTE_VOLUME_DB)
 
 func play_ambient(ambient_name):
 	if ambient.stream != null:
 		ambient.stop()
-	
-	if ambient_name == 'corridor':
-		ambient.stream = corridor
-		ambient.play()
-	elif ambient_name == 'silence':
-		ambient.stream = silence
+	if ambients.has(ambient_name):
+		ambient.stream = ambients[ambient_name]
 		ambient.play()
 
 func stop_ambient():
@@ -42,12 +42,8 @@ func stop_ambient():
 func play_music(music_name):
 	if music.stream != null:
 		music.stop()
-	
-	if music_name == 'smile':
-		music.stream = smile
-		music.play()
-	elif music_name == 'smile_full':
-		music.stream = smile_full
+	if music_tracks.has(music_name):
+		music.stream = music_tracks[music_name]
 		music.play()
 
 func pause_music(value):
@@ -61,14 +57,13 @@ func play_sound(sound_name):
 		sound.stop()
 	if sound_extra != null:
 		sound_extra.stop()
-	
-	if sound_name == 'smile_jump':
-		sound.stream = smile_jump
-		sound.play()
-	elif sound_name == 'jump':
-		sound.stream = jump_1
-		sound_extra.stream = jump_2
-		sound.play()
+	if !sounds.has(sound_name):
+		return
+	var tracks = sounds[sound_name]
+	sound.stream = tracks[0]
+	sound.play()
+	if tracks.size() > 1:
+		sound_extra.stream = tracks[1]
 		sound_extra.play()
 
 func stop_sound(sound_track = 1):

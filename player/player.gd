@@ -15,7 +15,8 @@ onready var camera = $Camera
 onready var spotlight = $Camera/SpotLight
 
 func _init():
-	VisualServer.set_debug_generate_wireframes(true) # для отладки
+	if OS.is_debug_build():
+		VisualServer.set_debug_generate_wireframes(true)
 
 func _ready():
 	Core.root_player = self
@@ -48,10 +49,7 @@ func _physics_process(delta):
 	
 	if Input.is_action_just_pressed("flashlight_toggle"):
 		if enable_flashlight:
-			if spotlight.visible:
-				spotlight.visible = !spotlight.visible
-			else:
-				spotlight.visible = !spotlight.visible
+			spotlight.visible = !spotlight.visible
 	
 	if Input.is_action_just_pressed("interactive"):
 		action()

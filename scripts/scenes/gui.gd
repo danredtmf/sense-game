@@ -27,7 +27,7 @@ func _ready():
 	connect("transition_scene", self, "_transition_scene")
 
 func _process(_delta):
-	_perfomance_monitor()
+	$perfomance_monitor.text = Core.fps_text()
 
 func set_action_name(name):
 	action_name.text = name
@@ -35,13 +35,6 @@ func set_action_name(name):
 		action_name.hide()
 	else:
 		action_name.show()
-
-func _perfomance_monitor():
-	if Data.saved_performance_monitor:
-		$perfomance_monitor.text = 'FPS: ' \
-		+ str(Performance.get_monitor(Performance.TIME_FPS))
-	else:
-		$perfomance_monitor.text = ''
 
 func _showing_action_object():
 	if !Core.action_object:
@@ -66,12 +59,5 @@ func _transition_scene(anim_name):
 
 func _on_anim_animation_finished(anim_name):
 	if anim_name == 'end':
-		Core.to('main_menu')
-		
-		GlobalSound.stop_all_audio()
-		
-		Data.loading()
-		Data.loading_settings()
-		
-		get_tree().paused = false
+		Core.return_to_menu()
 

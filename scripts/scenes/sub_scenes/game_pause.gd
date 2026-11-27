@@ -5,8 +5,9 @@ const settings_menu_res = preload("res://levels/scenes/sub_scenes/settings.tscn"
 func _ready():
 	update_ui()
 
-func _process(_delta):
-	update_ui()
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
 
 func update_ui():
 	$name.text = tr('pause')

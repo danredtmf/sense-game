@@ -33,16 +33,15 @@ func _heart(int_value: int):
 	
 	if count > 0:
 		$timer_delay.start()
+	elif is_instance_valid(Core.root_level):
+		$timer_delay_once.wait_time = 0.05
+		$timer_delay_once.start()
+	elif Data.is_ending || Data.is_good_ending:
+		$timer_delay_once.wait_time = 0.3
+		$timer_delay_once.start()
 	else:
-		if is_instance_valid(Core.root_menu) && Data.is_ending || Data.is_good_ending:
-			$timer_delay_once.wait_time = 0.3
-			$timer_delay_once.start()
-		elif is_instance_valid(Core.root_menu) && !Data.is_ending || !Data.is_good_ending:
-			$timer_delay_once.wait_time = 0.1
-			$timer_delay_once.start()
-		elif is_instance_valid(Core.root_level):
-			$timer_delay_once.wait_time = 0.05
-			$timer_delay_once.start()
+		$timer_delay_once.wait_time = 0.1
+		$timer_delay_once.start()
 
 func _on_anim_animation_finished(_anim_name):
 	if count > 0:

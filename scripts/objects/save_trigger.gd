@@ -42,23 +42,19 @@ func _ending_trigger():
 			i.queue_free()
 	
 	is_active = false
-	print('end')
 	_active_check()
 
 func _game_passed():
-	print('game passed')
 	Data.is_game_passed = true
 	Data.saving()
 	Core.to('credits')
 
 func _good_ending():
-	print('good')
 	Data.is_good_ending = true
 	Data.saving()
 	Core.to('credits')
 
 func _bad_ending():
-	print('bad')
 	Data.is_picked_lie_insight = true
 	Core.to('credits')
 
@@ -66,13 +62,12 @@ func _good_ending_trigger():
 	var notes = len(Data.saved_notes)
 	var insights = len(Data.saved_insights)
 	
-	if Data.is_picked_lie_insight == false:
-		if insights == 6 && notes == 8:
-			_game_passed()
-		elif insights == 6:
-			_good_ending()
-		elif insights != 6:
-			_bad_ending()
+	if Data.is_picked_lie_insight:
+		_bad_ending()
+	elif insights == Data.INSIGHTS_TOTAL && notes == Data.NOTES_TOTAL_GOOD:
+		_game_passed()
+	elif insights == Data.INSIGHTS_TOTAL:
+		_good_ending()
 	else:
 		_bad_ending()
 

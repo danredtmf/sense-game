@@ -30,14 +30,14 @@ onready var sound_value = $scroll/container/margin/grid/audio/margin/audio/audio
 onready var reset_game_panel = $scroll/container/margin/grid/data/margin/data/data/panel1
 
 func _ready():
+	Data.apply_language()
 	update_ui()
 
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
+
 func update_ui():
-	if Data.saved_language == 0:
-		TranslationServer.set_locale('en')
-	elif Data.saved_language == 1:
-		TranslationServer.set_locale('ru')
-	
 	settings_name.text = tr('settings')
 	fullscr_name.text = tr('fullscreen')
 	lang_name.text = tr('set_language')
@@ -81,25 +81,13 @@ func update_ui():
 	music.value = Data.saved_music_volume
 	sound.value = Data.saved_sound_volume
 
-func _process(_delta):
+	_update_values()
+
+func _update_values():
 	sns_value.text = str(sns.value)
-	music_value.text = str(
-		int(
-			lerp(0, 1, 
-			((music.value + -music.min_value) * 100) / -music.min_value)
-		)
-	) + ' %'
-	sound_value.text = str(
-		int(
-			lerp(0, 1, 
-			((sound.value + -sound.min_value) * 100) / -sound.min_value)
-		)
-	) + ' %'
-	
-	if get_tree().paused:
-		reset_game_panel.visible = false
-	else:
-		reset_game_panel.visible = true
+	music_value.text = str(int((music.value - music.min_value) * 100 / -music.min_value)) + ' %'
+	sound_value.text = str(int((sound.value - sound.min_value) * 100 / -sound.min_value)) + ' %'
+	reset_game_panel.visible = !get_tree().paused
 
 func _on_reset_game_pressed():
 	Data.reset_game()
@@ -107,6 +95,7 @@ func _on_reset_game_pressed():
 
 func _on_reset_settings_pressed():
 	Data.reset_settings()
+	Data.apply_language()
 	update_ui()
 	emit_signal("win_size_update")
 
@@ -118,11 +107,12 @@ func _on_close_pressed():
 func _on_lang_opts_item_selected(index):
 	Data.saved_language = index
 	Data.saving_settings()
-	update_ui()
+	Data.apply_language()
 
 func _on_sns_value_changed(value):
 	Data.saved_mouse_sensitivity = value
 	Data.saving_settings()
+	_update_values()
 
 func _on_fullscr_pressed():
 	Data.saved_fullscreen_mode = fullscr.pressed
@@ -150,7 +140,7 @@ func _on_music_value_changed(value):
 	else:
 		AudioServer.set_bus_mute(Core.music_idx, true)
 	Data.saving_settings()
-	update_ui()
+	_update_values()
 
 func _on_sound_value_changed(value):
 	Data.saved_sound_volume = value
@@ -160,4 +150,4 @@ func _on_sound_value_changed(value):
 	else:
 		AudioServer.set_bus_mute(Core.sound_idx, true)
 	Data.saving_settings()
-	update_ui()
+	_update_values()

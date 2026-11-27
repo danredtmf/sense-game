@@ -6,7 +6,7 @@ func goto_scene(path):
 	var loader = ResourceLoader.load_interactive(path)
 	
 	if loader == null:
-		print('Resource loader unable to load the resource at path')
+		printerr('Resource loader unable to load the resource at path')
 		return
 	
 	var loading_bar = load("res://levels/scenes/sub_scenes/progress_bar.tscn").instance()
@@ -29,7 +29,6 @@ func goto_scene(path):
 			var progress = float(loader.get_stage()) / float(loader.get_stage_count())
 			loading_bar.get_node('ProgressBar').value = progress * 100
 		else:
-			print('Error while loading file')
+			printerr('Error while loading file')
 			break
 		yield(get_tree(), 'idle_frame')
-		yield(get_tree().create_timer(0.15), "timeout")

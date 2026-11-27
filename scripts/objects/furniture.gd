@@ -39,15 +39,18 @@ func _ready():
 		$Timer.start()
 
 func _on_create_note():
-	var note = note_res.instance()
-	note.get_node("action").id = id_note
 	if is_note_secret:
 		var book = book_res.instance()
 		$pos_book.add_child(book)
 		if Data.is_good_ending:
-			book.pos_note.add_child(note)
+			_add_note(book.pos_note)
 	else:
-		$pos_note.add_child(note)
+		_add_note($pos_note)
+
+func _add_note(parent):
+	var note = note_res.instance()
+	note.get_node("action").id = id_note
+	parent.add_child(note)
 
 func _on_create_insight():
 	var insight = insight_res.instance()

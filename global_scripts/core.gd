@@ -36,5 +36,17 @@ func to(scene):
 		Data.is_picked_lie_insight = false
 	Data.is_created_smile = false
 
+func return_to_menu():
+	to('main_menu')
+	GlobalSound.stop_all_audio()
+	Data.loading()
+	Data.loading_settings()
+	get_tree().paused = false
+
+func fps_text():
+	if !Data.saved_performance_monitor:
+		return ''
+	return 'FPS: ' + str(Performance.get_monitor(Performance.TIME_FPS))
+
 func exit():
 	get_tree().quit()

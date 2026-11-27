@@ -4,7 +4,7 @@ var current_note = 0
 var notes : Array
 
 func _ready():
-	notes = Data.saved_notes
+	notes = Data.saved_notes.duplicate()
 	notes.sort()
 	get_note()
 	update_ui()

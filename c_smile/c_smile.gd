@@ -106,31 +106,30 @@ func _on_AnimationPlayer_animation_finished(anim_name):
 
 func _on_VisibilityNotifier_screen_entered():
 	if visible:
-		if is_instance_valid(Core.root_menu) && !is_active:
-			Core.root_menu.heartbeat.emit_signal('heart', 0)
-		elif is_instance_valid(Core.root_gui) && !is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 0)
-		elif is_instance_valid(Core.root_gui) && is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 100)
+		_emit_heartbeat()
 
 func _on_VisibilityNotifier_screen_exited():
 	if visible:
-		if is_instance_valid(Core.root_gui) && is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 0)
+		_stop_heartbeat()
 
 func _on_Area_body_entered(body):
 	if body.name == 'player' && visible:
-		if is_instance_valid(Core.root_menu) && !is_active:
-			Core.root_menu.heartbeat.emit_signal('heart', 0)
-		elif is_instance_valid(Core.root_gui) && !is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 0)
-		elif is_instance_valid(Core.root_gui) && is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 100)
+		_emit_heartbeat()
 
 func _on_Area_body_exited(body):
 	if body.name == 'player' && visible:
-		if is_instance_valid(Core.root_gui) && is_active:
-			Core.root_gui.heartbeat.emit_signal('heart', 0)
+		_stop_heartbeat()
+
+func _emit_heartbeat():
+	var value = 100 if is_active else 0
+	if is_instance_valid(Core.root_menu) && !is_active:
+		Core.root_menu.heartbeat.emit_signal('heart', value)
+	elif is_instance_valid(Core.root_gui):
+		Core.root_gui.heartbeat.emit_signal('heart', value)
+
+func _stop_heartbeat():
+	if is_instance_valid(Core.root_gui) && is_active:
+		Core.root_gui.heartbeat.emit_signal('heart', 0)
 
 func _on_timer_move_timeout():
 	_move_to(player.global_transform.origin)

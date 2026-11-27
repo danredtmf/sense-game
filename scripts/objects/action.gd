@@ -13,7 +13,6 @@ export var parent_function = ''
 func _ready():
 	$mesh.queue_free()
 	if action_id == 'note' && id != 0:
-		action_name = tr('note_'+str(id))
 		action_pickup = true
 		action_viewing = true
 		delete_parent = false
@@ -24,7 +23,6 @@ func _ready():
 			delete_parent = false
 			delete_action = false
 	elif action_id == 'insight' && id != 0:
-		action_name = tr(action_id)
 		action_pickup = true
 		action_viewing = false
 		delete_parent = true
@@ -33,21 +31,20 @@ func _ready():
 			action_pickup = false
 			action()
 	elif action_id == 'lie_insight':
-		action_name = tr('insight')
 		action_pickup = true
 		action_viewing = false
 		delete_parent = true
 		delete_action = false
 	elif action_id == 'book':
-		action_name = 'Book'
 		action_pickup = false
 		action_viewing = false
 		delete_parent = false
 		delete_action = false
 		if !Data.is_good_ending:
 			parent_function = 'info'
+	_update_action_name()
 
-func _process(_delta):
+func _update_action_name():
 	if action_id == 'note' && id != 0:
 		action_name = tr('note_'+str(id))
 	elif action_id == 'insight' && id != 0:
@@ -56,6 +53,10 @@ func _process(_delta):
 		action_name = tr('insight')
 	elif action_id == 'book':
 		action_name = tr('book')
+
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_update_action_name()
 
 func action():
 	if action_id && action_pickup && !parent_function:

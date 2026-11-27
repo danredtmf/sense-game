@@ -18,10 +18,7 @@ func _ready():
 # warning-ignore:return_value_discarded
 	connect("start_transition", self, "_transition_start")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	if Data.saved_language == 0:
-		TranslationServer.set_locale('en')
-	elif Data.saved_language == 1:
-		TranslationServer.set_locale('ru')
+	Data.apply_language()
 	
 	if Core.splash_screen:
 		emit_signal("start_transition")
@@ -29,30 +26,18 @@ func _ready():
 	update_ui()
 
 func _process(_delta):
-	update_ui()
+	$perfomance_monitor.text = Core.fps_text()
+
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
 
 func _transition_start():
 	anim.play("start")
 
-func _perfomance_monitor():
-	$perfomance_monitor.text = 'FPS: ' \
-	+ str(Performance.get_monitor(Performance.TIME_FPS))
-
 func update_ui():
-	if Data.is_ending && !Data.is_game_passed:
-		$Control/vbox/continue.visible = true
-		$Control/vbox/notes.visible = true
-	elif Data.is_ending && Data.is_game_passed:
-		$Control/vbox/continue.visible = true
-		$Control/vbox/notes.visible = true
-	else:
-		$Control/vbox/continue.visible = false
-		$Control/vbox/notes.visible = false
-	
-	if Data.saved_performance_monitor:
-		_perfomance_monitor()
-	else:
-		$perfomance_monitor.text = ''
+	$Control/vbox/continue.visible = Data.is_ending
+	$Control/vbox/notes.visible = Data.is_ending
 	
 	$Control/vbox/new_game.text = tr('new_game')
 	$Control/vbox/continue.text = tr('continue')

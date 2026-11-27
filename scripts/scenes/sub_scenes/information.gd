@@ -7,8 +7,9 @@ func _ready():
 # warning-ignore:return_value_discarded
 	connect("showing", self, "_showing")
 
-func _process(_delta):
-	update_ui()
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
 
 func update_ui():
 	if is_instance_valid(Core.action_object) \
@@ -18,10 +19,9 @@ func update_ui():
 				text = tr('info_book')
 
 func _showing():
+	update_ui()
 	if !$anim.is_playing():
-		set_process(true)
 		$anim.play('start')
-		update_ui()
 
 func _on_anim_animation_finished(_anim_name):
-	set_process(false)
+	pass

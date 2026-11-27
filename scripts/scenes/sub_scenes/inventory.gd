@@ -7,26 +7,23 @@ func _ready():
 	connect("showing", self, "_showing")
 	emit_signal("showing")
 
-func _process(_delta):
-	update_ui()
+func _notification(what):
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		update_ui()
 
 func update_ui():
 	var pickup_notes = Data.saved_notes.size()
 	var pickup_insights = Data.saved_insights.size()
+	var notes_total = Data.NOTES_TOTAL_GOOD if Data.is_good_ending else Data.NOTES_TOTAL
 	
-	if Data.is_good_ending:
-		text = tr('notes') + ': ' + str(pickup_notes) + '/' + '8' + '\n'\
-			+ tr('insights') + ': ' + str(pickup_insights) + '/' + '6'
-	else:
-		text = tr('notes') + ': ' + str(pickup_notes) + '/' + '5' + '\n'\
-			+ tr('insights') + ': ' + str(pickup_insights) + '/' + '6'
+	text = tr('notes') + ': ' + str(pickup_notes) + '/' + str(notes_total) + '\n'\
+		+ tr('insights') + ': ' + str(pickup_insights) + '/' + str(Data.INSIGHTS_TOTAL)
 
 func _showing():
+	update_ui()
 	if !$anim.is_playing():
-		set_process(true)
 		$anim.play('start')
-		update_ui()
 
 # warning-ignore:unused_argument
 func _on_anim_animation_finished(anim_name):
-	set_process(false)
+	pass

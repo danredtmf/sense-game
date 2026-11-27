@@ -11,12 +11,7 @@ func _ready():
 
 func _on_anim_animation_finished(_anim_name):
 	yield(get_tree().create_timer(2), "timeout")
-	Core.to('main_menu')
-	
-	GlobalSound.stop_all_audio()
-	
-	Data.loading()
-	Data.loading_settings()
+	Core.return_to_menu()
 
 func _on_jp_timer_timeout():
 	$view_jump.visible = false
